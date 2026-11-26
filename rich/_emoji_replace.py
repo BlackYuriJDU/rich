@@ -12,6 +12,13 @@ def _emoji_replace(
     _emoji_sub: _EmojiSubMethod = re.compile(r"(:(\S*?)(?:(?:\-)(emoji|text))?:)").sub,
 ) -> str:
     """Replace emoji code in text."""
+    # An emoji code always starts with a colon, so a colon-free string cannot
+    # contain one. Return before importing the emoji table and running the
+    # substitution, which Console.print does for every text part of a markup
+    # string.
+    if ":" not in text:
+        return text
+
     from ._emoji_codes import EMOJI
 
     get_emoji = EMOJI.__getitem__
